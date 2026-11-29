@@ -8,6 +8,7 @@ import {
   listCustomerOrders,
   OrderError,
 } from "@/lib/orders/queries";
+import { publishUserEvent } from "@/lib/realtime/events";
 import {
   parseCheckoutItems,
   parseEmail,
@@ -101,6 +102,15 @@ export async function POST(request: Request) {
 
     if (!user) {
       await setOrderAccessCookie(order.id, accessToken);
+    }
+
+    if (user) {
+      // Checkout clears the cart and creates the order, so other devices
+      // should refresh both.
+      await publishUserEvent(user.id, "orders.updated", {
+        orderId: order.id,
+      });
+      await publishUserEvent(user.id, "cart.updated");
     }
 
     return NextResponse.json(

@@ -12,6 +12,7 @@ import {
   Check,
 } from "lucide-react";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { Category, Product } from "@/types/shop";
 import { getCategories, getProducts } from "@/lib/db/shop-api";
@@ -350,9 +351,12 @@ function ShopContent() {
                   className="relative block aspect-square overflow-hidden bg-gray-100"
                   aria-label={`View ${product.name}`}
                 >
-                  <img
+                  <Image
                     src={product.image}
                     alt={product.name}
+                    width={600}
+                    height={600}
+                    unoptimized
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
 

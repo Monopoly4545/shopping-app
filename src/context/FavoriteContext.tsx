@@ -13,6 +13,7 @@ import {
 import type { FavoriteProduct } from "@/types/user-data";
 import { AUTH_CHANGE_EVENT } from "@/lib/auth/client";
 import { GUEST_FAVORITES_KEY } from "@/lib/user/client-storage";
+import { useRealtime } from "@/context/RealtimeContext";
 
 export type { FavoriteProduct };
 
@@ -75,6 +76,8 @@ export function FavoriteProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<FavoriteProduct[]>([]);
   const [mode, setMode] = useState<Mode>("loading");
   const modeRef = useRef<Mode>("loading");
+  const loadIdRef = useRef(0);
+  const { subscribe } = useRealtime();
 
   const applyMode = useCallback((next: Mode) => {
     modeRef.current = next;
@@ -83,10 +86,18 @@ export function FavoriteProvider({ children }: { children: ReactNode }) {
 
   // Load the signed-in customer's favorites, or guest Local Storage.
   const loadFavorites = useCallback(async () => {
+    // Realtime events can trigger overlapping reloads; only the newest
+    // response may update the UI.
+    const loadId = ++loadIdRef.current;
+
     try {
       const response = await fetch("/api/favorites", {
         cache: "no-store",
       });
+
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
 
       if (response.status === 401) {
         setFavorites(readGuestFavorites());
@@ -100,15 +111,25 @@ export function FavoriteProvider({ children }: { children: ReactNode }) {
 
       const data = await response.json();
 
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       setFavorites(
         Array.isArray(data.favorites) ? data.favorites : []
       );
       applyMode("account");
     } catch (error) {
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       console.error("Favorites load error:", error);
 
-      setFavorites(readGuestFavorites());
-      applyMode("guest");
+      if (modeRef.current === "loading") {
+        applyMode("guest");
+        setFavorites(readGuestFavorites());
+      }
     }
   }, [applyMode]);
 
@@ -129,6 +150,24 @@ export function FavoriteProvider({ children }: { children: ReactNode }) {
       window.removeEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
     };
   }, [loadFavorites, applyMode]);
+
+  // Another device changed this account's favorites: re-read the database.
+  useEffect(() => {
+    const reload = () => {
+      void loadFavorites();
+    };
+
+    const unsubscribers = [
+      subscribe("favorites.updated", reload),
+      subscribe("sync", reload),
+    ];
+
+    return () => {
+      for (const unsubscribe of unsubscribers) {
+        unsubscribe();
+      }
+    };
+  }, [subscribe, loadFavorites]);
 
   useEffect(() => {
     if (mode !== "guest") {
@@ -166,7 +205,7 @@ export function FavoriteProvider({ children }: { children: ReactNode }) {
         }
       } catch (error) {
         console.error("Favorites update error:", error);
-
+      } finally {
         void loadFavorites();
       }
     },

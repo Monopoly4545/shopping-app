@@ -22,14 +22,19 @@ function shouldUseSsl(value: string | undefined): boolean {
   }
 }
 
+/**
+ * Shared connection settings for the pool and for dedicated clients (such as
+ * the Postgres LISTEN connection used by real-time sync).
+ */
+export const pgClientConfig = {
+  connectionString,
+  ssl: shouldUseSsl(connectionString)
+    ? { rejectUnauthorized: false }
+    : undefined,
+};
+
 export const pool =
-  globalForPg.pgPool ??
-  new Pool({
-    connectionString,
-    ssl: shouldUseSsl(connectionString)
-      ? { rejectUnauthorized: false }
-      : undefined,
-  });
+  globalForPg.pgPool ?? new Pool(pgClientConfig);
 
 if (process.env.NODE_ENV !== "production") {
   globalForPg.pgPool = pool;

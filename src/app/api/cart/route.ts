@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { publishUserEvent } from "@/lib/realtime/events";
 import {
   addCartItem,
   clearCartItems,
@@ -81,7 +82,10 @@ export async function POST(request: Request) {
   try {
     await addCartItem(user.id, productId, Math.min(99, quantity));
 
-    return NextResponse.json({ items: await getCartItems(user.id) });
+    const items = await getCartItems(user.id);
+    await publishUserEvent(user.id, "cart.updated");
+
+    return NextResponse.json({ items });
   } catch (error) {
     if (isMissingProduct(error)) {
       return invalidProduct();
@@ -117,7 +121,10 @@ export async function PATCH(request: Request) {
   try {
     await setCartItemQuantity(user.id, productId, quantity);
 
-    return NextResponse.json({ items: await getCartItems(user.id) });
+    const items = await getCartItems(user.id);
+    await publishUserEvent(user.id, "cart.updated");
+
+    return NextResponse.json({ items });
   } catch (error) {
     if (isMissingProduct(error)) {
       return invalidProduct();
@@ -144,6 +151,7 @@ export async function DELETE(request: Request) {
   if (url.searchParams.get("all") === "true") {
     try {
       await clearCartItems(user.id);
+      await publishUserEvent(user.id, "cart.updated");
 
       return NextResponse.json({ items: [] });
     } catch (error) {
@@ -168,7 +176,10 @@ export async function DELETE(request: Request) {
   try {
     await removeCartItem(user.id, productId);
 
-    return NextResponse.json({ items: await getCartItems(user.id) });
+    const items = await getCartItems(user.id);
+    await publishUserEvent(user.id, "cart.updated");
+
+    return NextResponse.json({ items });
   } catch (error) {
     console.error("Remove from cart error:", error);
 

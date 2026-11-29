@@ -11,6 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { useFavorites } from "@/context/FavoriteContext";
+import LiveSyncBadge from "@/components/realtime/LiveSyncBadge";
 
 export default function FavoritesPage() {
   const { favorites, removeFavorite } = useFavorites();
@@ -29,9 +30,12 @@ export default function FavoritesPage() {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">
-              My Favorites
-            </h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">
+                My Favorites
+              </h1>
+              <LiveSyncBadge />
+            </div>
 
             <p className="text-gray-500 mt-2">
               All the products you love, in one place.

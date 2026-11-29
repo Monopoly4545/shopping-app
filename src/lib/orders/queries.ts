@@ -555,3 +555,20 @@ export async function cancelCustomerOrder(
     client.release();
   }
 }
+
+/**
+ * Returns the signed-in owner of an order, or null for a guest order. Used to
+ * target realtime notifications without exposing customer data.
+ */
+export async function getOrderOwnerId(
+  orderId: string
+): Promise<string | null> {
+  await ensureOrdersSchema();
+
+  const result = await pool.query<{ user_id: string | null }>(
+    "SELECT user_id FROM orders WHERE id = $1",
+    [orderId]
+  );
+
+  return result.rows[0]?.user_id ?? null;
+}

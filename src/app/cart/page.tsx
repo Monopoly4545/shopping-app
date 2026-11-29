@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
+import LiveSyncBadge from "@/components/realtime/LiveSyncBadge";
 import {
   FREE_SHIPPING_THRESHOLD,
   calculateOrderTotals,
@@ -76,9 +77,12 @@ export default function CartPage() {
             Continue Shopping
           </Link>
 
-          <h1 className="text-3xl font-bold md:text-4xl">
-            Shopping Cart
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold md:text-4xl">
+              Shopping Cart
+            </h1>
+            <LiveSyncBadge />
+          </div>
 
           <p className="mt-2 text-gray-500">
             You have {cart.length} different products in your cart.

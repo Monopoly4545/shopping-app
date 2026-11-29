@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { publishUserEvent } from "@/lib/realtime/events";
 import {
   addFavorite,
   getFavorites,
@@ -65,7 +66,10 @@ export async function POST(request: Request) {
   try {
     await addFavorite(user.id, productId);
 
-    return NextResponse.json({ favorites: await getFavorites(user.id) });
+    const favorites = await getFavorites(user.id);
+    await publishUserEvent(user.id, "favorites.updated");
+
+    return NextResponse.json({ favorites });
   } catch (error) {
     if (isMissingProduct(error)) {
       return NextResponse.json(
@@ -104,7 +108,10 @@ export async function DELETE(request: Request) {
   try {
     await removeFavorite(user.id, productId);
 
-    return NextResponse.json({ favorites: await getFavorites(user.id) });
+    const favorites = await getFavorites(user.id);
+    await publishUserEvent(user.id, "favorites.updated");
+
+    return NextResponse.json({ favorites });
   } catch (error) {
     console.error("Remove favorite error:", error);
 

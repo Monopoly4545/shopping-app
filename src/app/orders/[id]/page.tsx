@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import CancelOrderButton from "@/components/orders/CancelOrderButton";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
+import LiveSyncBadge from "@/components/realtime/LiveSyncBadge";
 import {
   OrderStatusBadge,
   PaymentStatusBadge,
@@ -126,6 +128,8 @@ export default async function OrderDetailPage({
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
+      <LiveRefresh events={["order.updated", "orders.updated", "sync"]} />
+
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <Link
           href={user ? "/orders" : "/shop"}
@@ -175,6 +179,7 @@ export default async function OrderDetailPage({
               </h1>
               <OrderStatusBadge status={order.status} />
               <PaymentStatusBadge status={order.paymentStatus} />
+              <LiveSyncBadge />
             </div>
 
             <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">

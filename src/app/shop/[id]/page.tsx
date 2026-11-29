@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ShoppingCart,
@@ -178,9 +179,12 @@ export default function ProductDetailPage() {
                 />
               </button>
 
-              <img
+              <Image
                 src={product.image}
                 alt={product.name}
+                width={600}
+                height={600}
+                unoptimized
                 className="w-full h-full object-contain"
               />
             </div>
@@ -192,9 +196,12 @@ export default function ProductDetailPage() {
                   key={item}
                   className="aspect-square rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center justify-center"
                 >
-                  <img
+                  <Image
                     src={product.image}
                     alt={`${product.name} preview`}
+                    width={150}
+                    height={150}
+                    unoptimized
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -456,9 +463,12 @@ export default function ProductDetailPage() {
                   className="bg-white rounded-xl p-4 hover:shadow-lg transition group"
                 >
                   <div className="aspect-square bg-gray-50 rounded-lg p-4">
-                    <img
+                    <Image
                       src={item.image}
                       alt={item.name}
+                      width={300}
+                      height={300}
+                      unoptimized
                       className="w-full h-full object-contain group-hover:scale-105 transition"
                     />
                   </div>

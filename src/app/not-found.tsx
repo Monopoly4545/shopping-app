@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   Search,
   ShoppingBag,
-  ArrowLeft,
   Home,
 } from "lucide-react";
 
@@ -34,7 +33,7 @@ export default function NotFound() {
 
         <p className="text-gray-500 mt-4 leading-7">
           Looks like this page has gone shopping!
-          The page you are looking for doesn't exist
+          The page you are looking for doesn&apos;t exist
           or may have been moved.
         </p>
 

@@ -4,7 +4,6 @@ import {
   Heart,
   ShieldCheck,
   Truck,
-  Users,
   Star,
   ArrowRight,
 } from "lucide-react";
@@ -55,7 +54,7 @@ export default function AboutPage() {
           <p className="mt-6 text-lg leading-8 text-gray-600">
             Welcome to our store! We believe shopping should be easy,
             enjoyable, and accessible to everyone. Discover products
-            you love at prices you'll appreciate.
+            you love at prices you&apos;ll appreciate.
           </p>
 
           <Link
@@ -91,8 +90,8 @@ export default function AboutPage() {
           </p>
 
           <p className="mt-4 leading-7 text-gray-600">
-            Whether you're looking for everyday essentials or
-            something special, we're here to help you find it.
+            Whether you&apos;re looking for everyday essentials or
+            something special, we&apos;re here to help you find it.
           </p>
         </div>
 
@@ -162,7 +161,7 @@ export default function AboutPage() {
         </h2>
 
         <p className="mt-4 text-gray-600">
-          Explore our collection and find something you'll love.
+          Explore our collection and find something you&apos;ll love.
         </p>
 
         <Link

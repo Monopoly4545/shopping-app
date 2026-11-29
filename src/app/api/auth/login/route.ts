@@ -10,6 +10,8 @@ import {
   parseGuestFavoriteIds,
 } from "@/lib/user/validation";
 
+import { publishUserEvent } from "@/lib/realtime/events";
+
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
@@ -66,10 +68,12 @@ export async function POST(request: Request) {
     try {
       if (guestCart.length > 0) {
         await mergeCartItems(user.id, guestCart);
+        await publishUserEvent(user.id, "cart.updated");
       }
 
       if (guestFavorites.length > 0) {
         await mergeFavorites(user.id, guestFavorites);
+        await publishUserEvent(user.id, "favorites.updated");
       }
     } catch (error) {
       console.error("Guest data merge error:", error);

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Imperial_Script } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import StorefrontChrome from "../components/StorefrontChrome";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { FavoriteProvider } from "@/context/FavoriteContext";
+import { RealtimeProvider } from "@/context/RealtimeContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,19 +30,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body>
-        <CartProvider>
-          <FavoriteProvider>
-            <StorefrontChrome>
-              <Navbar />
-            </StorefrontChrome>
+        <RealtimeProvider>
+          <CartProvider>
+            <FavoriteProvider>
+              <StorefrontChrome>
+                <Navbar />
+              </StorefrontChrome>
 
-            <main className="min-h-screen">{children}</main>
+              <main className="min-h-screen">{children}</main>
 
-            <StorefrontChrome>
-              <Footer />
-            </StorefrontChrome>
-          </FavoriteProvider>
-        </CartProvider>
+              <StorefrontChrome>
+                <Footer />
+              </StorefrontChrome>
+            </FavoriteProvider>
+          </CartProvider>
+        </RealtimeProvider>
       </body>
     </html>
   );

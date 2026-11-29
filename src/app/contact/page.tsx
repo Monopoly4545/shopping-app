@@ -53,7 +53,7 @@ export default function ContactPage() {
 
         <p className="mx-auto mt-5 max-w-xl text-gray-600">
           Have a question about an order, product, or anything else?
-          We'd love to hear from you.
+          We&apos;d love to hear from you.
         </p>
       </section>
 
@@ -62,7 +62,7 @@ export default function ContactPage() {
         {/* Contact Information */}
         <div className="lg:col-span-1">
           <h2 className="text-2xl font-bold text-gray-900">
-            Let's Talk
+            Let&apos;s Talk
           </h2>
 
           <p className="mt-3 leading-7 text-gray-600">
@@ -142,7 +142,7 @@ export default function ContactPage() {
               </h2>
             </div>
             <p className="mt-2 text-sm text-gray-500">
-              Fill out the form below and we'll get back to you.
+              Fill out the form below and we&apos;ll get back to you.
             </p>
           </div>
 

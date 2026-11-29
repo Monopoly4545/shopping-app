@@ -10,7 +10,10 @@ import {
   UserRound,
 } from "lucide-react";
 
+import ProfileNameForm from "@/components/account/ProfileNameForm";
 import AccountLogoutButton from "@/components/account/AccountLogoutButton";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
+import LiveSyncBadge from "@/components/realtime/LiveSyncBadge";
 import { ensureAuthSchema } from "@/lib/auth/schema";
 import { getCurrentUser } from "@/lib/auth/session";
 import { pool } from "@/lib/db/db";
@@ -63,14 +66,28 @@ export default async function AccountPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-12 text-gray-900">
+      <LiveRefresh
+        events={[
+          "account.updated",
+          "cart.updated",
+          "favorites.updated",
+          "orders.updated",
+          "order.updated",
+          "sync",
+        ]}
+      />
+
       <div className="mx-auto max-w-5xl">
         <div className="mb-8">
           <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600">
             My Account
           </p>
-          <h1 className="text-3xl font-bold md:text-4xl">
-            Welcome back, {displayName}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold md:text-4xl">
+              Welcome back, {displayName}
+            </h1>
+            <LiveSyncBadge />
+          </div>
           <p className="mt-2 text-gray-500">
             Your cart, favorites and profile details are saved to your
             account.
@@ -104,6 +121,8 @@ export default async function AccountPage() {
 
             <AccountLogoutButton />
           </div>
+
+          <ProfileNameForm fullName={user.fullName ?? ""} />
 
           <div className="mt-8 grid gap-4 border-t border-gray-100 pt-6 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex items-center gap-3">

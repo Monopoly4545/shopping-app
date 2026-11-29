@@ -8,6 +8,8 @@ import {
 } from "@/lib/admin/queries";
 import { parseRole } from "@/lib/admin/validation";
 
+import { publishUserEvent } from "@/lib/realtime/events";
+
 export const runtime = "nodejs";
 
 type RouteContext = {
@@ -58,6 +60,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     await updateAdminCustomerRole(id, role);
+    await publishUserEvent(id, "account.updated");
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -126,6 +126,54 @@ succeeds.
 Cash on Delivery orders become `paid` automatically when an admin marks them
 delivered. Online payments become `paid` through the signed webhook.
 
+## Real-time multi-device sync
+
+Signed-in customers get live updates across every browser/device they use.
+Cart quantities and totals, favorites, order status, and account details
+stay in sync without a manual page refresh. Customers can edit their full name
+on the account page.
+
+### How it works
+
+1. Every mutation writes to Postgres first (Postgres remains the source of
+   truth).
+2. The API route calls `publishUserEvent()`, which sends a tiny
+   `pg_notify()` message on the `shopease_events` channel.
+3. Each Next.js server process keeps one dedicated Postgres `LISTEN`
+   connection and fans the notification out to the SSE clients it owns.
+4. The browser keeps a single `EventSource` open at `GET /api/events`.
+5. On an event, the cart/favorites contexts re-read their API and
+   server-rendered pages call `router.refresh()`.
+
+If a device loses its connection, `EventSource` reconnects automatically.
+On initial connection and after a browser or database listener reconnect, the
+client re-reads the database to catch up on changes it may have missed.
+
+The Node.js host and any reverse proxy must support streaming responses.
+Use a direct PostgreSQL connection or a session-mode pooler for `DATABASE_URL`
+so the dedicated `LISTEN` connection can retain its subscription.
+
+### Files
+
+- `src/app/api/events/route.ts` — SSE endpoint (authenticated per customer)
+- `src/lib/realtime/bus.ts` — shared Postgres `LISTEN` connection + reconnect
+- `src/lib/realtime/events.ts` — `publishUserEvent()` helper
+- `src/context/RealtimeContext.tsx` — one `EventSource` per browser tab
+- `src/components/realtime/LiveRefresh.tsx` — refresh server pages on events
+- `src/components/realtime/LiveSyncBadge.tsx` — "Live sync" indicator
+
+### Testing it locally
+
+1. Sign in with the same account in two browsers (or a normal and a private
+   window).
+2. Add a product to the cart on one; the other updates within a second.
+3. Toggle a favorite, then have an admin change an order status.
+4. Open `/cart`, `/favorites`, `/orders` and `/account` — each shows a
+   "Live sync" badge while the stream is connected.
+
+Guests are intentionally not connected: their cart and favorites live only in
+that browser's Local Storage.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

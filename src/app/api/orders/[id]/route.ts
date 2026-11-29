@@ -8,6 +8,7 @@ import {
   getCustomerOrder,
 } from "@/lib/orders/queries";
 import { isUuid } from "@/lib/orders/validation";
+import { publishUserEvent } from "@/lib/realtime/events";
 
 export const runtime = "nodejs";
 
@@ -88,6 +89,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         { status: 409 }
       );
     }
+
+    await publishUserEvent(user.id, "order.updated", { orderId: id });
+    await publishUserEvent(user.id, "orders.updated", { orderId: id });
 
     return NextResponse.json({ success: true });
   } catch (error) {

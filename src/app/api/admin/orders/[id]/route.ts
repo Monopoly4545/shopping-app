@@ -7,6 +7,8 @@ import {
   updateAdminOrderPaymentStatus,
   updateAdminOrderStatus,
 } from "@/lib/admin/queries";
+import { getOrderOwnerId } from "@/lib/orders/queries";
+import { publishUserEvent } from "@/lib/realtime/events";
 import { isPaymentStatus } from "@/types/orders";
 
 export const runtime = "nodejs";
@@ -88,6 +90,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     const order = await getAdminOrderDetail(id);
+
+    // Let the customer's other devices refresh their order views.
+    const ownerId = await getOrderOwnerId(id);
+
+    if (ownerId) {
+      await publishUserEvent(ownerId, "order.updated", { orderId: id });
+      await publishUserEvent(ownerId, "orders.updated", { orderId: id });
+    }
 
     return NextResponse.json({ success: true, order });
   } catch (error) {

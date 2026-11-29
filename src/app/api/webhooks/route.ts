@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { pool } from "@/lib/db/db";
 import { ensureOrdersSchema } from "@/lib/orders/schema";
+import { publishUserEvent } from "@/lib/realtime/events";
 import {
   isPaymentMethod,
   isPaymentStatus,
@@ -15,6 +16,7 @@ export const runtime = "nodejs";
 
 type WebhookOrderRow = {
   id: string;
+  user_id: string | null;
   total: string;
   status: OrderStatus;
   payment_status: PaymentStatus;
@@ -135,7 +137,7 @@ export async function POST(request: Request) {
     await client.query("BEGIN");
 
     const orderResult = await client.query<WebhookOrderRow>(
-      `SELECT id, total, status, payment_status, payment_method
+      `SELECT id, user_id, total, status, payment_status, payment_method
        FROM orders
        WHERE order_number = $1
        FOR UPDATE`,
@@ -235,6 +237,15 @@ export async function POST(request: Request) {
     );
 
     await client.query("COMMIT");
+
+    if (order.user_id) {
+      await publishUserEvent(order.user_id, "order.updated", {
+        orderId: order.id,
+      });
+      await publishUserEvent(order.user_id, "orders.updated", {
+        orderId: order.id,
+      });
+    }
 
     return NextResponse.json({ received: true });
   } catch (error) {

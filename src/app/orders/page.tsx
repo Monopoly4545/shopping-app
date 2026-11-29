@@ -10,6 +10,8 @@ import {
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { listCustomerOrders } from "@/lib/orders/queries";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
+import LiveSyncBadge from "@/components/realtime/LiveSyncBadge";
 import {
   OrderStatusBadge,
   PaymentStatusBadge,
@@ -45,13 +47,18 @@ export default async function OrdersPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
+      <LiveRefresh events={["order.updated", "orders.updated", "sync"]} />
+
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600">
               My account
             </p>
-            <h1 className="text-3xl font-bold md:text-4xl">My orders</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-bold md:text-4xl">My orders</h1>
+              <LiveSyncBadge />
+            </div>
             <p className="mt-2 text-gray-500">
               Track deliveries, review past purchases and check payment status.
             </p>

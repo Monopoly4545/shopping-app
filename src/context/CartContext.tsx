@@ -14,6 +14,7 @@ import type { Product } from "@/types/shop";
 import type { CartItem } from "@/types/user-data";
 import { AUTH_CHANGE_EVENT } from "@/lib/auth/client";
 import { GUEST_CART_KEY } from "@/lib/user/client-storage";
+import { useRealtime } from "@/context/RealtimeContext";
 
 const MAX_QUANTITY = 99;
 
@@ -81,6 +82,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [mode, setMode] = useState<Mode>("loading");
   const modeRef = useRef<Mode>("loading");
+  const loadIdRef = useRef(0);
+  const { subscribe } = useRealtime();
 
   const applyMode = useCallback((next: Mode) => {
     modeRef.current = next;
@@ -89,8 +92,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Load the signed-in customer's cart, or fall back to guest Local Storage.
   const loadCart = useCallback(async () => {
+    // Realtime events can trigger overlapping reloads; only the newest
+    // response may update the UI.
+    const loadId = ++loadIdRef.current;
+
     try {
       const response = await fetch("/api/cart", { cache: "no-store" });
+
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
 
       if (response.status === 401) {
         setCart(readGuestCart());
@@ -104,13 +115,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const data = await response.json();
 
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       setCart(Array.isArray(data.items) ? data.items : []);
       applyMode("account");
     } catch (error) {
+      if (loadId !== loadIdRef.current) {
+        return;
+      }
+
       console.error("Cart load error:", error);
 
-      setCart(readGuestCart());
-      applyMode("guest");
+      if (modeRef.current === "loading") {
+        applyMode("guest");
+        setCart(readGuestCart());
+      }
     }
   }, [applyMode]);
 
@@ -132,6 +153,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
       window.removeEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
     };
   }, [loadCart, applyMode]);
+
+  // Another device changed this account's cart: re-read the database.
+  useEffect(() => {
+    const reload = () => {
+      void loadCart();
+    };
+
+    const unsubscribers = [
+      subscribe("cart.updated", reload),
+      subscribe("sync", reload),
+    ];
+
+    return () => {
+      for (const unsubscribe of unsubscribers) {
+        unsubscribe();
+      }
+    };
+  }, [subscribe, loadCart]);
 
   // Guests keep their cart in Local Storage. Signed-in carts live in Postgres.
   useEffect(() => {
@@ -167,8 +206,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
       } catch (error) {
         console.error("Cart update error:", error);
-
-        // Re-read the server state so the UI cannot drift from the database.
+      } finally {
         void loadCart();
       }
     },
